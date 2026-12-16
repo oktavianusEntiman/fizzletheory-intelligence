@@ -1,0 +1,66 @@
+﻿channel_profile:
+  name: "FizzleTheory"
+  tagline: "Curiosity, with a Twist!"
+  primary_language: "en-US"
+  primary_region: "US"
+  secondary_regions:
+    - "GB"
+    - "CA"
+    - "AU"
+  target_duration_minutes:
+    min: 8
+    max: 12
+  format: "2D animation voice-over science storytelling"
+  niches:
+    - "Fun Science"
+    - "Science Explainers"
+    - "Human Biology"
+    - "Psychology"
+    - "Physics"
+    - "Everyday Science"
+    - "Interesting Scientific Phenomena"
+    - "Educational Entertainment"
+  seed_keywords:
+    - "why do we get brain freeze"
+    - "weird human body facts science"
+    - "everyday physics explained"
+    - "how psychology tricks your brain"
+    - "paradoxes in physics explained"
+
+cold_start:
+  min_published_videos_for_learning: 10
+  min_total_analytics_days: 30
+  competitor_sample_size_target: 50
+
+opportunity_scoring:
+  weights:
+    demand_potential: 0.30
+    trend_momentum: 0.20
+    content_relevance: 0.20
+    competitive_attractiveness: 0.15
+    data_reliability: 0.15
+  missing_data_penalty: 0.15
+
+ai_cost_protection:
+  free_only_mode: true
+  allowed_free_models:
+    - "gemini-2.5-flash"
+    - "gemini-2.5-flash-lite"
+    - "gemini-2.0-flash"
+  blocked_model_keywords:
+    - "pro"
+    - "ultra"
+    - "exp"
+    - "veo"
+    - "imagen"
+  cache_ttl_hours: 24
+  min_seconds_between_calls: 4.0
+
+automation_schedule_utc:
+  data_collection: "06:00"
+  validation_processing: "06:15"
+  trend_analysis: "06:30"
+  ml_inference: "06:45"
+  opportunity_scoring: "07:00"
+  ai_report_generation: "07:15"
+  telegram_notification: "07:30"
