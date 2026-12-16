@@ -82,8 +82,8 @@ class AICostProtectionConfig(BaseModel):
     free_only_mode: bool = True
     allowed_free_models: list[str] = Field(
         default_factory=lambda: [
-            "gemini-2.5-flash",
-            "gemini-2.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
             "gemini-2.0-flash",
         ]
     )
@@ -143,8 +143,8 @@ class AppSettings(BaseSettings):
     youtube_oauth_token_file: str = "token_youtube.json"
 
     gemini_api_key: str = ""
-    gemini_primary_model: str = "gemini-2.5-flash"
-    gemini_fallback_model: str = "gemini-2.5-flash-lite"
+    gemini_primary_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
 
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

@@ -211,6 +211,17 @@ class FreeTierGeminiClient:
                 except Exception as exc:
                     latency = int((time.monotonic() - t0) * 1000)
                     last_error = str(exc)
+                    is_model_missing = "404" in last_error or "NOT_FOUND" in last_error
+                    if is_model_missing:
+                        self._log_usage(
+                            agent_name=agent_name,
+                            model_name=model_name,
+                            prompt_hash=prompt_hash,
+                            status="model_not_found",
+                            latency_ms=latency,
+                            error_message=last_error,
+                        )
+                        break
                     is_rate_limit = any(
                         code in last_error
                         for code in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")

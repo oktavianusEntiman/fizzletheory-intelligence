@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import pandas as pd
+import urllib3.util.retry as _urllib3_retry
 from pytrends.request import TrendReq
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,6 +13,17 @@ from fizzletheory_intel.core.config import AppSettings
 from fizzletheory_intel.core.logger import get_logger
 from fizzletheory_intel.database.models import Keyword, SearchTrend
 from fizzletheory_intel.ingestion.base import BaseIngestionAdapter, IngestionResult
+
+_orig_retry_init = _urllib3_retry.Retry.__init__
+
+
+def _patched_retry_init(self, *args, **kwargs):
+    if "method_whitelist" in kwargs:
+        kwargs["allowed_methods"] = kwargs.pop("method_whitelist")
+    return _orig_retry_init(self, *args, **kwargs)
+
+
+_urllib3_retry.Retry.__init__ = _patched_retry_init
 
 logger = get_logger(__name__)
 
