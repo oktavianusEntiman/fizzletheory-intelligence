@@ -39,4 +39,4 @@ jobs:
           FREE_ONLY_MODE: "true"
           OPERATION_MODE: "COLD_START"
           DATABASE_URL: "sqlite:///./data/ci_test.db"
-        run: pytest -p no:fugue
+        run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest
