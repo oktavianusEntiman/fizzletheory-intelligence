@@ -115,11 +115,85 @@ class IntelligenceReportExporter:
         )
 
         selected_title = titles[0].title_text if titles else topic.title
+        now_iso = datetime.now(timezone.utc).isoformat()
+        last_model = getattr(self.settings, "gemini_primary_model", "gemini-3.5-flash")
+        story_struct = brief.storytelling_structure_json if isinstance(brief.storytelling_structure_json, dict) else {}
         payload = {
-            "schema_version": "1.0",
-            "exported_at_utc": datetime.now(timezone.utc).isoformat(),
+            "schema_version": "2.0",
+            "handoff_id": f"{topic.slug}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "generated_at": now_iso,
+            "exported_at_utc": now_iso,
+            "source": "intelligence",
             "source_platform": "fizzletheory-intelligence",
             "target_pipeline": "fun_science_studio",
+            "model_metadata": {
+                "provider": "google",
+                "model": last_model,
+                "model_version": last_model,
+                "generated_at": now_iso,
+            },
+            "topic": {
+                "topic_id": topic.id,
+                "topic_slug": topic.slug,
+                "topic_name": topic.title,
+                "niche_category": topic.niche_category,
+                "selected_title": selected_title,
+                "alternative_titles": [
+                    {
+                        "rank": t.rank_order,
+                        "title": t.title_text,
+                        "angle": t.psychological_angle,
+                        "chars": t.character_count,
+                    }
+                    for t in titles
+                ],
+            },
+            "opportunity": {
+                "opportunity_score": latest_feat.overall_opportunity_score if latest_feat else None,
+                "confidence_level": latest_feat.confidence_level if latest_feat else "low",
+                "scoring_method": "weighted_demand_momentum_relevance_competition",
+                "score_explanation": latest_feat.data_limitations_notes if latest_feat else "",
+            },
+            "audience": {
+                "target_country": "US",
+                "target_language": getattr(self.settings.domain.channel_profile, "primary_language", "en-US"),
+                "target_audience": getattr(self.settings.domain.channel_profile, "target_audience", "US English curious learners"),
+                "audience_pain_points": [],
+                "audience_interests": [],
+            },
+            "content_strategy": {
+                "content_brief_summary": brief.content_brief_text,
+                "opening_hook": brief.opening_hook,
+                "storytelling_structure": brief.storytelling_structure_json,
+                "differentiation_strategy": brief.differentiation_strategy,
+                "visual_metaphors": story_struct.get("visual_metaphors", []),
+                "target_duration_minutes": story_struct.get("target_duration_minutes", 9.5),
+            },
+            "research": {
+                "key_findings": [],
+                "research_evidence": [],
+                "scientific_verification_notes": brief.scientific_sources_json or [],
+                "data_limitations": [latest_feat.data_limitations_notes] if (latest_feat and latest_feat.data_limitations_notes) else [],
+                "unverified_claims": [],
+                "source_references": brief.scientific_sources_json or [],
+            },
+            "seo": {
+                "primary_keyword": brief.primary_keyword,
+                "secondary_keywords": brief.secondary_keywords_json or [],
+                "description": brief.seo_description,
+                "tags": brief.tags_json or [],
+                "chapters": brief.video_chapters_json or [],
+            },
+            "thumbnail": {
+                "concepts": brief.thumbnail_concepts_json or [],
+                "recommended_concept": (brief.thumbnail_concepts_json[0] if brief.thumbnail_concepts_json else None),
+            },
+            "quality_metadata": {
+                "operation_mode": self.settings.operation_mode,
+                "completeness": "full" if brief.scientific_sources_json else "partial",
+                "confidence_notes": [],
+                "warnings": [],
+            },
             "channel_profile": {
                 "channel_name": getattr(self.settings.domain.channel_profile, "name", "FizzleTheory"),
                 "language": getattr(self.settings.domain.channel_profile, "primary_language", "en-US"),
